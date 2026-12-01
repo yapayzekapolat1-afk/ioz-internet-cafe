@@ -5,6 +5,7 @@ import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
 import com.android.billingclient.api.BillingResult
+import com.android.billingclient.api.ConsumeParams
 import com.android.billingclient.api.PendingPurchasesParams
 import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.Purchase
@@ -236,6 +237,25 @@ class BillingBridge : Plugin(), PurchasesUpdatedListener {
                 call.reject("baglanti: $msg")
             } else {
                 client!!.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(token).build()) { result ->
+                    if (result.responseCode == BillingClient.BillingResponseCode.OK) call.resolve() else call.reject(result.debugMessage)
+                }
+            }
+        }
+    }
+
+    /** Tekrar alınabilen paketler (para/güç): teslimden sonra tüketilir. */
+    @PluginMethod
+    fun consume(call: PluginCall) {
+        val token = call.getString("purchaseToken")
+        if (token == null) {
+            call.reject("token yok")
+            return
+        }
+        ensureClient { ok, msg ->
+            if (!ok) {
+                call.reject("baglanti: $msg")
+            } else {
+                client!!.consumeAsync(ConsumeParams.newBuilder().setPurchaseToken(token).build()) { result, _ ->
                     if (result.responseCode == BillingClient.BillingResponseCode.OK) call.resolve() else call.reject(result.debugMessage)
                 }
             }
