@@ -793,6 +793,25 @@ html.kb-open .ov{background:var(--ov)}
 .wldb svg{width:44px;height:44px;flex:none;stroke:#e0f2fe;fill:none;stroke-width:1.5}
 .wldb b{display:block;font:900 italic 16.5px system-ui;text-shadow:0 2px 0 rgba(0,0,0,.5)}.wldb small{font-size:11px;color:#dbeafe}
 .wldb.rdy::after{content:"";width:10px;height:10px;border-radius:50%;background:#facc15;margin-left:auto;flex:none}
+
+/* ===== NOEL TEMASI (html.xmas) ===== */
+html.xmas{--acc:#e11d48;--acc-d:#be123c;--acc-soft:rgba(225,29,72,.16);--acc-line:rgba(225,29,72,.5);--glow:rgba(225,29,72,.14)}
+html.xmas #home{background:radial-gradient(90% 34% at 20% -8%,rgba(225,29,72,.20),transparent 70%),radial-gradient(80% 30% at 85% -6%,rgba(22,163,74,.20),transparent 70%),var(--bg)}
+html.xmas .top{background:linear-gradient(100deg,#2a0f18,#0f2418);border-bottom:2px solid #b91c1c;box-shadow:0 2px 0 #14532d}
+html.xmas .btn{background:linear-gradient(#f43f5e,#e11d48 55%,#be123c)}
+html.xmas .btn.o{background:linear-gradient(#262d3e,#1c2230)}
+html.xmas .avh{position:relative}
+html.xmas .avh::before{content:"";position:absolute;z-index:3;top:-13px;left:-7px;width:38px;height:32px;background:url("data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 34"%3E%3Cpath d="M5 26C8 9 20 2 33 6c-5 4-6 10-4 20z" fill="%23dc2626"/%3E%3Cpath d="M5 26C8 14 14 7 21 4" fill="none" stroke="%23fca5a5" stroke-width="2" opacity=".5"/%3E%3Crect x="2" y="24" width="32" height="9" rx="4.500" fill="%23fff"/%3E%3Ccircle cx="34" cy="6" r="4.500" fill="%23fff"/%3E%3C/svg%3E") center/contain no-repeat;transform:rotate(-14deg);pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+#xlights,#xsnow{display:none;position:fixed;left:0;right:0;pointer-events:none}
+html.xmas #xlights{display:flex;top:0;z-index:4;justify-content:space-around;height:26px;padding:0 4px;box-sizing:border-box}
+#xlights::before{content:"";position:absolute;left:0;right:0;top:4px;height:2px;background:#0f2e1c;border-radius:2px}
+#xlights i{position:relative;margin-top:3px;width:9px;height:13px;border-radius:50% 50% 55% 55%;background:var(--c);box-shadow:0 0 8px 2px var(--c);animation:xtw 1.8s ease-in-out infinite}
+#xlights i:nth-child(even){margin-top:9px}
+#xlights i:nth-child(1n){--c:#ef4444}#xlights i:nth-child(4n+2){--c:#fbbf24}#xlights i:nth-child(4n+3){--c:#22c55e}#xlights i:nth-child(4n){--c:#38bdf8}
+#xlights i:nth-child(3n){animation-delay:-.6s}#xlights i:nth-child(3n+1){animation-delay:-1.2s}
+@keyframes xtw{0%,100%{opacity:1}50%{opacity:.35}}
+html.xmas #xsnow{display:block;top:0;bottom:0;width:100%;height:100%;z-index:4}
+@media (prefers-reduced-motion:reduce){#xlights i{animation:none}}
 /* ===== haberler (gazete) ===== */
 #news{align-items:flex-end;justify-content:center}
 #news .sheet{background:#efe6d2;color:#1c1712;border-color:#cdbf9f}
@@ -1523,6 +1542,7 @@ var p=V.play();if(p&&p.catch)p.catch(function(){setTimeout(end,1200)})})();
   </div>
 </div>
 
+<div id="xlights" aria-hidden="true"></div><canvas id="xsnow" aria-hidden="true"></canvas>
 <div id="visit" class="ov">
   <div class="sheet">
     <div class="hd"><h2><svg class="ic" viewBox="0 0 24 24"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Ziyaret</span></h2><button class="x" id="visitClose">Kapat</button></div>
@@ -6176,6 +6196,28 @@ async function wldClaim() {
 }
 async function openWorld() { $("#world .hd h2 span").textContent = T("Dünyaya Açıl"); $("#worldBody").innerHTML = '<div class="empty">' + T("Yükleniyor...") + "</div>"; $("#world").classList.add("on"); await wldLoad(); if (wld) wld._t = Date.now(); renderWorld(); wldUi(); clearInterval(wldTm); wldTm = setInterval(() => { if (!$("#world").classList.contains("on")) clearInterval(wldTm); else wldTick(); }, 1000); }
 $("#worldBtn").onclick = openWorld; $("#worldClose").onclick = () => { $("#world").classList.remove("on"); clearInterval(wldTm); }; $("#world").addEventListener("click", e => { if (e.target.id === "world") $("#worldClose").click(); });
+
+/* ======== Noel teması (otomatik 1 Aralık - 6 Ocak, ayarlardan kapatılır) ======== */
+Object.assign(EN, {"Noel teması: açık": "Christmas theme: on", "Noel teması: kapalı": "Christmas theme: off", "Mutlu Noeller! Noel teması açık.": "Merry Christmas! Christmas theme is on."});
+const XMAS = (() => {
+  const root = document.documentElement, cv = $("#xsnow"), lt = $("#xlights"); let fl = [], raf = 0, last = 0, W = 0, H = 0, ctx = null;
+  const auto = () => { const d = new Date(), m = d.getMonth(), g = d.getDate(); return m === 11 || (m === 0 && g <= 6); };
+  const isOn = () => { let v = null; try { v = localStorage.getItem("xmas"); } catch (e) {} return v === "1" || (v === null && auto()); };
+  function size() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
+  function mk(first) { return { x: Math.random() * W, y: first ? Math.random() * H : -8, r: 1 + Math.random() * 2.6, v: 18 + Math.random() * 32, s: Math.random() * 6.28, a: .55 + Math.random() * .4 }; }
+  function loop(t) {
+    raf = requestAnimationFrame(loop); if (document.hidden || t - last < 33) return; const dt = Math.min(.1, (t - last) / 1000); last = t; ctx.clearRect(0, 0, W, H); ctx.fillStyle = "#fff";
+    for (const f of fl) { f.y += f.v * dt; f.s += dt; f.x += Math.sin(f.s) * 14 * dt; if (f.y > H + 6) Object.assign(f, mk(false)); ctx.globalAlpha = f.a; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.2832); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  }
+  function start() { if (!lt.firstChild) for (let i = 0; i < 18; i++) lt.append(document.createElement("i")); ctx = ctx || cv.getContext("2d"); size(); if (!fl.length) for (let i = 0; i < 38; i++) fl.push(mk(true)); if (!raf) raf = requestAnimationFrame(loop); }
+  function stop() { cancelAnimationFrame(raf); raf = 0; if (ctx) ctx.clearRect(0, 0, W, H); }
+  function apply(on) { root.classList.toggle("xmas", on); if (on) start(); else stop(); try { const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = on ? "#2a0f18" : m.dataset.o || m.content; } catch (e) {} }
+  addEventListener("resize", () => { if (raf) size(); });
+  return { isOn, set(on) { try { localStorage.setItem("xmas", on ? "1" : "0"); } catch (e) {} apply(on); }, init() { apply(isOn()); } };
+})();
+XMAS.init();
+{ const a = $("#blkAsk"), x = a.cloneNode(false); x.id = "xmasTog"; const up = () => { x.textContent = T(XMAS.isOn() ? "Noel teması: açık" : "Noel teması: kapalı"); }; up(); x.onclick = () => { XMAS.set(!XMAS.isOn()); up(); if (XMAS.isOn()) toast(T("Mutlu Noeller! Noel teması açık.")); }; a.before(x); }
 
 let chatPre = null;
 async function prefetchChat() {
