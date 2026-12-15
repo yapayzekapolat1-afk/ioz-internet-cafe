@@ -855,11 +855,11 @@ html.xmas #xsnow{display:block;top:0;bottom:0;width:100%;height:100%;z-index:4}
 .mgrow .no{width:24px;font-weight:900;color:#fbbf24;text-align:center;flex:none}
 .mgrow .nm{flex:1;min-width:0;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mgrow .nm small{display:block;font-weight:500;color:var(--mut);font-size:11px}
-.mgrow .vl{font-weight:900;color:#4ade80;flex:none}
+.mgrow .vl{font-weight:900;color:#4ade80;flex:none}.mgrow .vl.neg{color:#f87171}
 .mgrow .pr{font-size:10.5px;color:#fde68a;flex:none;text-align:right}
 .mgpz{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:0 0 10px}
 .mgpz div{display:flex;flex-direction:column;align-items:center;padding:7px 2px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
-.mgpz i{font-style:normal;font-size:22px;line-height:1}.mgpz b{font-size:9.5px;white-space:nowrap;color:#fde68a;margin-top:2px}.mgpz small{font-size:9.5px;color:var(--mut)}
+.mgpz i{font-style:normal;font-size:22px;line-height:1}.mgpz i .pwi{width:26px;height:26px}.mgrow .pr{display:flex;align-items:center;gap:3px}.mgrow .pr .pwi{width:18px;height:18px}.mgpz b{font-size:9.5px;white-space:nowrap;color:#fde68a;margin-top:2px}.mgpz small{font-size:9.5px;color:var(--mut)}
 .mgrow.pz1{background:linear-gradient(100deg,rgba(245,158,11,.28),var(--card));border-color:#f59e0b}
 .mgrow.pz2{background:linear-gradient(100deg,rgba(203,213,225,.22),var(--card));border-color:#cbd5e1}
 .mgrow.pz3{background:linear-gradient(100deg,rgba(217,119,6,.24),var(--card));border-color:#d97706}
@@ -6321,8 +6321,8 @@ const mgNm = u => u.nick || "?";
 function mgTime(t) { const m = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 60000)); return m < 1 ? "şimdi" : m < 60 ? m + " dk" : m < 1440 ? Math.floor(m / 60) + " sa" : Math.floor(m / 1440) + " g"; }
 function mgTabs() { const t = $("#mgTabs"); t.innerHTML = ""; [["play", "Oyunlar"], ["win", "Kazananlar"], ["season", "Sezon"]].forEach(([k, l]) => { const b = mkEl("button", mgTab === k ? "on" : "", T(l)); b.type = "button"; b.onclick = () => { mgTab = k; mgGame = null; renderMg(); }; t.append(b); }); }
 const MG_PRIZE = [2000000, 1000000, 750000, 500000, 400000, 300000, 250000, 200000, 175000, 150000, 100000, 100000, 100000, 100000, 100000, 50000, 50000, 50000, 50000, 50000];
-const MG_ICON = i => i === 0 ? "🏆" : i === 1 ? "🥈" : i === 2 ? "🥉" : i < 10 ? "🏅" : i < 15 ? "🎖️" : "🎗️";
-function mgRow(k, u, val, sub, pr, pz) { const r = mkEl("button", "mgrow"); r.type = "button"; r.append(mkEl("span", "no", k)); if (pz) r.classList.add("pz" + (Number(k) <= 3 ? k : "")); const n = mkEl("span", "nm", mgNm(u)); if (sub) n.append(mkEl("small", null, sub)); r.append(n, mkEl("span", "vl", val)); if (pr) r.append(mkEl("span", "pr", pr)); r.onclick = () => openProfile(u.id, u.nick); return r; }
+const MG_ICON = () => BOLT;
+function mgRow(k, u, val, sub, pr, pz) { const r = mkEl("button", "mgrow"); r.type = "button"; r.append(mkEl("span", "no", k)); if (pz) r.classList.add("pz" + (Number(k) <= 3 ? k : "")); const n = mkEl("span", "nm", mgNm(u)); if (sub) n.append(mkEl("small", null, sub)); r.append(n, mkEl("span", "vl" + (String(val).charAt(0) === "-" ? " neg" : ""), val)); if (pr) { const q = mkEl("span", "pr"); q.innerHTML = pr; r.append(q); } r.onclick = () => openProfile(u.id, u.nick); return r; }
 function renderMg() {
   mgTabs(); const b = $("#mgBody"); b.innerHTML = "";
   if (mgNA) { b.append(mkEl("div", "empty", T("Mini Oyunlar çok yakında açılacak."))); return; }
@@ -6341,11 +6341,11 @@ function renderMg() {
   l1.append(mkEl("span", null, T("Sezon") + " " + mg.season), mkEl("span", null, me.rank ? T("Sıra") + " #" + me.rank : "-")); l2.append(mkEl("b", null, (Number(me.net) < 0 ? "-$" : "$") + fmt(Math.abs(Number(me.net)))), mkEl("span", null, T("Net kazanç") + " · " + me.plays + " " + T("Oynanan")));
   bx.append(l1, l2); b.append(bx);
   const pz = MG_PRIZE;
-  const pb = mkEl("div", "mgpz"); [[0, "1.", "🏆"], [1, "2.", "🥈"], [2, "3.", "🥉"], [3, "4-10.", "🏅"], [10, "11-15.", "🎖️"], [15, "16-20.", "🎗️"]].forEach(([i, l, ic]) => { const c = mkEl("div"); c.append(mkEl("i", null, ic), mkEl("b", null, i === 3 ? fmtP(pz[3]) + "-" + fmtP(pz[9]) : fmtP(pz[i])), mkEl("small", null, l)); pb.append(c); }); b.append(pb);
+  const pb = mkEl("div", "mgpz"); [[0, "1.", 1], [1, "2.", 1], [2, "3.", 1], [3, "4-10.", 1], [10, "11-15.", 1], [15, "16-20.", 1]].forEach(([i, l, ic]) => { const c = mkEl("div"), ii = mkEl("i"); ii.innerHTML = BOLT; c.append(ii, mkEl("b", null, i === 3 ? fmtP(pz[3]) + "-" + fmtP(pz[9]) : fmtP(pz[i])), mkEl("small", null, l)); pb.append(c); }); b.append(pb);
   if (!mg.top.length) b.append(mkEl("div", "empty", T("Bu sezon henüz kazanan yok.")));
-  mg.top.forEach((x, i) => { if (i === 20) b.append(mkEl("div", "mgcut", T("Ödül sınırı: ilk 20"))); b.append(mgRow(String(i + 1), x, "+$" + fmt(Number(x.net)), x.plays + " " + T("Oynanan"), i < 20 ? MG_ICON(i) + " +" + fmtP(pz[i]) : "", i < 20)); });
+  mg.top.forEach((x, i) => { if (i === 20) b.append(mkEl("div", "mgcut", T("Ödül sınırı: ilk 20"))); const ok = i < 20 && Number(x.net) > 0; b.append(mgRow(String(i + 1), x, (Number(x.net) < 0 ? "-$" : "+$") + fmt(Math.abs(Number(x.net))), x.plays + " " + T("Oynanan"), ok ? MG_ICON(i) + " +" + fmtP(pz[i]) : "", ok)); });
   b.append(mkEl("p", "mgnote", T("Sezon ödülleri: ilk 20 güç kazanır (1. 2M, 2. 1M, 3. 750K ...). 1. olan kalıcı unvan da alır. İlk 50 görünür, her ay başı sıfırlanır, ödüller mesaj kutusuna düşer.")));
-  if (mg.prev && mg.prev.top && mg.prev.top.length) { b.append(mkEl("div", "mgh", T("Geçen sezon") + " " + mg.prev.season)); mg.prev.top.forEach((x, i) => b.append(mgRow(String(i + 1), x, "+$" + fmt(Number(x.net)), "", MG_ICON(i), i < 20))); }
+  if (mg.prev && mg.prev.top && mg.prev.top.length) { b.append(mkEl("div", "mgh", T("Geçen sezon") + " " + mg.prev.season)); mg.prev.top.forEach((x, i) => { const ok = i < 20 && Number(x.net) > 0; b.append(mgRow(String(i + 1), x, (Number(x.net) < 0 ? "-$" : "+$") + fmt(Math.abs(Number(x.net))), "", ok ? MG_ICON(i) : "", ok)); }); }
 }
 function renderMgHome(b) {
   const bal = mkEl("div", "mgbal"); bal.append(mkEl("span", null, T("Bakiye")), mkEl("b", null, "$" + fmt(me.money))); b.append(bal);
